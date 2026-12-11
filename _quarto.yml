@@ -1,5 +1,7 @@
 project: 
   type: website
+  resources:
+    - trebuchet/index.html
 
 website:
   title: "Tomas Fernandez - Data Science Portfolio"
