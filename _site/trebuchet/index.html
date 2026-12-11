@@ -165,17 +165,37 @@
   }
 
   /* ---------- footer bar ---------- */
-  .footbar{margin-top:16px;padding:18px 22px}
-  .footbar .f1{font-size:15px;font-weight:600;color:rgba(245,245,247,.85);line-height:1.5}
-  .footbar .f2{font-size:14px;color:var(--ink-faint);margin-top:5px;line-height:1.5}
-  .footbar .f2 b{color:var(--ink-dim);font-weight:650}
+  .footbar{margin-top:16px;padding:20px 24px 22px}
+  .footbar .f1{font-size:15px;font-weight:600;color:rgba(245,245,247,.88);line-height:1.65;letter-spacing:.01em}
+  .footbar .f1 .sep{color:var(--ink-faint);font-weight:400;margin:0 .18em}
+  .footbar .f2{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:16px;padding-top:16px;border-top:1px solid rgba(255,255,255,.08)}
+  .footbar .f2-text{font-size:14.5px;color:var(--ink-dim);line-height:1.55}
+  .footbar .f2-text .arr{color:var(--ink-faint);margin:0 .35em}
+  .footbar .f3{font-size:13.5px;color:var(--ink-faint);line-height:1.6;margin-top:12px;max-width:72ch}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   /* ---------- inline math (no typesetting library) ---------- */
-  .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .12em;font-size:.94em;line-height:1.3}
-  .frac .num{border-bottom:1.6px solid currentColor;padding:0 .45em .05em}
-  .frac .den{padding:.05em .45em 0}
-  .rad{border-top:1.6px solid currentColor;padding:.12em .08em 0 0}
-  .footbar sub,.footbar sup{font-size:.68em}
+  /* Serif italic variables read as real math; the radical and fraction are
+     built with generous padding so the vinculum never touches the numerator
+     and the fraction bar never crowds either row. */
+  .footbar i,.footbar .mi{font-family:Georgia,"Times New Roman",Times,serif;font-style:italic;font-weight:500}
+  .formula{display:inline-flex;align-items:center;gap:.38em;color:var(--ink);font-size:17px;font-weight:600;line-height:1;white-space:nowrap;padding:2px 0}
+  .formula .eq{font-family:Georgia,"Times New Roman",serif;font-weight:400;color:var(--ink-dim);margin:0 .05em}
+  .radical{display:inline-flex;align-items:flex-start;line-height:1}
+  .radical-sym{font-family:Georgia,"Times New Roman",serif;font-size:2.3em;line-height:.82;font-weight:400;transform:translateY(.02em) scaleY(1.42);transform-origin:top center}
+  .radical-body{border-top:2px solid currentColor;margin-top:.30em;margin-left:-.10em;padding:.34em .50em 0 .22em;display:inline-flex;align-items:center}
+  .frac{display:inline-flex;flex-direction:column;align-items:center;text-align:center;line-height:1.4;font-size:.86em}
+  .frac .num{padding:0 .40em .16em;white-space:nowrap;letter-spacing:.04em}
+  .frac .den{border-top:1.8px solid currentColor;padding:.16em .40em 0;white-space:nowrap;letter-spacing:.04em}
+  .footbar sub{font-size:.66em;line-height:0;vertical-align:-.22em;margin-left:.02em}
+  .footbar sup{font-size:.66em;line-height:0;vertical-align:.58em;margin-left:.02em}
+  @media (max-width:560px){
+    .footbar{padding:18px 18px 20px}
+    .footbar .f1{font-size:14px;line-height:1.7}
+    .formula{font-size:15.5px}
+    .radical-sym{font-size:2.05em}
+    .radical-body{margin-top:.26em;padding-top:.28em}
+    .footbar .f2{gap:8px 10px}
+  }
 </style>
 </head>
 <body>
@@ -305,8 +325,12 @@
   </div>
 
   <footer class="glass footbar">
-    <div class="f1"><i>Δh</i> = 0.17 m &nbsp;·&nbsp; <i>y</i><sub>0</sub> = 0.70 m &nbsp;·&nbsp; <i>θ</i> ≈ 40° &nbsp;·&nbsp; 9 g ball &nbsp;·&nbsp; <i>r</i> = 3.08 &nbsp;·&nbsp; Euler <i>Δt</i> = 0.01 s &nbsp;·&nbsp; <i>C</i><sub>d</sub> = 0.47 &nbsp;·&nbsp; <i>ρ</i> = 1.23 kg/m<sup>3</sup></div>
-    <div class="f2"><b><i>v</i><sub>0</sub> = √<span class="rad"><span class="frac"><span class="num">2 <i>η M g Δh</i></span><span class="den"><i>m</i> + <i>M</i>/<i>r</i><sup>2</sup></span></span></span></b> &nbsp;→&nbsp; Euler with quadratic drag &nbsp;→&nbsp; range <i>R</i>. &nbsp;Same physics as the PH 150 report: the energy model gives <i>v</i><sub>0</sub> and the Euler integrator follows the ball until it hits the ground.</div>
+    <div class="f1"><i>Δh</i> = 0.17 m<span class="sep">·</span><i>y</i><sub>0</sub> = 0.70 m<span class="sep">·</span><i>θ</i> ≈ 40°<span class="sep">·</span>9 g ball<span class="sep">·</span><i>r</i> = 3.08<span class="sep">·</span>Euler <i>Δt</i> = 0.01 s<span class="sep">·</span><i>C</i><sub>d</sub> = 0.47<span class="sep">·</span><i>ρ</i> = 1.23 kg/m<sup>3</sup></div>
+    <div class="f2">
+      <span class="formula" role="img" aria-label="v zero equals the square root of 2 eta M g delta h divided by m plus M over r squared"><span><i>v</i><sub>0</sub></span><span class="eq">=</span><span class="radical"><span class="radical-sym">√</span><span class="radical-body"><span class="frac"><span class="num">2 <i>η</i> <i>M</i> <i>g</i> <i>Δh</i></span><span class="den"><i>m</i> + <i>M</i> / <i>r</i><sup>2</sup></span></span></span></span></span>
+      <span class="f2-text"><span class="arr">→</span>Euler with quadratic drag<span class="arr">→</span>range <i>R</i></span>
+    </div>
+    <p class="f3">Same physics as the PH 150 report: the energy model gives <i>v</i><sub>0</sub> and the Euler integrator follows the ball until it hits the ground.</p>
   </footer>
   <p class="sr" aria-live="polite" id="livePolite"></p>
 </div>
