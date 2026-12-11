@@ -2,6 +2,7 @@ project:
   type: website
   resources:
     - trebuchet/index.html
+    - northern-lights/index.html
 
 website:
   title: "Tomas Fernandez - Data Science Portfolio"
