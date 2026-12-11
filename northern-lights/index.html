@@ -202,6 +202,38 @@ details.exp .exp-body p{margin:0 0 10px}
 @media(max-width:700px){.checks{grid-template-columns:1fr}}
 .checks li{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 15px;line-height:1.5;font-size:.95rem;display:flex;gap:11px;box-shadow:var(--shadow)}
 .checks .n{font-family:"JetBrains Mono",monospace;font-weight:700;color:var(--teal);flex:none}
+/* my location */
+.loc-cta{display:inline-flex;align-items:center;gap:9px;margin-top:16px;background:var(--accent);color:var(--accent-ink);border:0;border-radius:999px;padding:12px 20px;font:inherit;font-weight:800;font-size:1rem;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.loc-cta svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:2;flex:none}
+.loc-cta:hover{filter:brightness(1.07)}
+.loc-panel{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:20px 22px;box-shadow:var(--shadow);margin-top:16px}
+.loc-actions{display:grid;grid-template-columns:1fr 1.4fr;gap:16px;margin-top:6px}
+@media(max-width:700px){.loc-actions{grid-template-columns:1fr}}
+.loc-box{background:var(--surface2);border-radius:16px;padding:15px 16px}
+.loc-box h3{margin:0 0 4px;font-size:1rem}
+.loc-box p{margin:0 0 12px;font-size:.88rem;color:var(--muted);line-height:1.45}
+.loc-btn{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:var(--bg);border:0;border-radius:999px;padding:10px 17px;font:inherit;font-weight:700;font-size:.93rem;cursor:pointer;min-height:2.75rem}
+.loc-btn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;flex:none}
+.loc-btn:disabled{opacity:.55;cursor:wait}
+.loc-form{display:flex;gap:8px;flex-wrap:wrap}
+.loc-form input{flex:1 1 180px;border:1px solid var(--line);border-radius:999px;padding:10px 16px;font:inherit;font-size:.95rem;background:var(--surface);color:var(--ink);min-height:2.75rem}
+.loc-form input:focus-visible{outline:3px solid var(--teal);outline-offset:1px}
+.loc-status{font-size:.9rem;line-height:1.5;margin-top:12px;color:var(--muted)}
+.loc-status.err{color:var(--red);font-weight:600}
+.loc-results{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.loc-result{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:11px 14px;cursor:pointer;font:inherit;color:var(--ink)}
+.loc-result:hover{border-color:var(--teal)}
+.loc-result .lr-name{font-weight:700;line-height:1.2}
+.loc-result .lr-meta{font-size:.8rem;color:var(--muted)}
+.loc-result .lr-coords{margin-left:auto;font-family:"JetBrains Mono",monospace;font-size:.78rem;color:var(--faint);flex:none;text-align:right}
+.my-detail{margin-top:16px}
+.my-detail:empty{display:none}
+.day-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+@media(max-width:700px){.day-row{grid-template-columns:1fr}}
+.day-cell{background:var(--surface2);border-radius:14px;padding:11px 13px}
+.day-cell .dk{font-size:.7rem;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);font-weight:700}
+.day-cell .dv{font-size:1.05rem;font-weight:700;margin-top:3px}
+.day-cell .ds{font-size:.82rem;color:var(--muted);line-height:1.4;margin-top:2px}
 footer{margin-top:44px;border-top:1px solid var(--line);padding-top:18px;color:var(--muted);font-size:.86rem;line-height:1.6}
 footer a{word-break:break-all}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -238,6 +270,7 @@ footer a{word-break:break-all}
         <div class="hstat"><div class="v mono">+1.0 <small>nT</small></div><div class="k">Bz · northward ✕</div></div>
         <div class="hstat"><div class="v mono">2%</div><div class="k">Moon · nearly new</div></div>
       </div>
+      <button type="button" class="loc-cta" id="btn-enter-location"><svg viewBox="0 0 24 24"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>Enter my location</button>
     </div>
   </header>
 
@@ -271,6 +304,34 @@ footer a{word-break:break-all}
       <div class="rs">NOAA has no geomagnetic storm watch in effect. Kp stays below 3 through Saturday — quiet-Sun conditions.</div>
     </div>
   </div>
+
+  <!-- MY LOCATION -->
+  <section id="my-location" aria-labelledby="myloc-h">
+    <div class="sec-head"><h2 id="myloc-h">Your chances, where you are</h2></div>
+    <p class="sec-sub">See tonight's odds for your own sky — not just the famous watch spots. Use your device's location, or type any town or city on Earth. Your coordinates are read only in this browser, on this device; nothing is uploaded or saved.</p>
+    <div class="loc-panel">
+      <div class="loc-actions">
+        <div class="loc-box">
+          <h3>Use my device location</h3>
+          <p>Your browser will ask permission first. One tap, and the forecast below is computed for exactly where you're standing.</p>
+          <button type="button" class="loc-btn" id="btn-device-location"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7.5"/></svg><span id="device-btn-label">Use my device location</span></button>
+        </div>
+        <div class="loc-box">
+          <h3>Or type a place</h3>
+          <p>Any city or town, anywhere — try Tromsø, Fairbanks, Reykjavík, Ushuaia, or your own hometown.</p>
+          <form class="loc-form" id="loc-form">
+            <label class="sr" for="loc-input">City or town name</label>
+            <input id="loc-input" type="text" autocomplete="off" placeholder="Type a city — e.g. Rexburg, Kiruna, Hobart…" />
+            <button type="submit" class="loc-btn" id="loc-search-btn">Search</button>
+          </form>
+          <div class="loc-results" id="loc-results" role="group" aria-label="Matching places"></div>
+        </div>
+      </div>
+      <p class="loc-status" id="loc-status" aria-live="polite">No location yet — pick one of the two options above and your personal forecast appears here.</p>
+      <div class="my-detail" id="my-detail" aria-live="polite"></div>
+      <div class="why why-box"><span class="why-tag">How your number is estimated</span><br>Your chance is estimated from your <b>latitude, tonight's Kp forecast, and your hours of darkness</b> — the same ingredients behind the watch-spot list. It's an honest estimate from this page's NOAA snapshot (Dec 10, 15:32 UTC), not a live OVATION grid value for your exact spot, and it can't see your local clouds. Place search uses the free Open-Meteo geocoder; the math itself runs entirely on your device.</div>
+    </div>
+  </section>
 
   <!-- OVAL + PLACES -->
   <section id="map-section" aria-labelledby="oval-h">
@@ -393,7 +454,7 @@ footer a{word-break:break-all}
   </section>
 
   <footer>
-    <p><b>Data &amp; sources.</b> Aurora probabilities: NOAA SWPC OVATION model, <a href="https://services.swpc.noaa.gov/json/ovation_aurora_latest.json" target="_blank" rel="noopener">ovation_aurora_latest.json</a> (observed Dec 10, 2026, 15:32 UTC; forecast 16:45 UTC). Kp observed &amp; forecast: <a href="https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json" target="_blank" rel="noopener">NOAA planetary K-index forecast</a>. Solar wind &amp; magnetic field: NOAA RTSW feeds (<a href="https://services.swpc.noaa.gov/json/rtsw/rtsw_wind_1m.json" target="_blank" rel="noopener">wind</a> · <a href="https://services.swpc.noaa.gov/json/rtsw/rtsw_mag_1m.json" target="_blank" rel="noopener">mag</a>), latest values Dec 9, 2026, ~15:40 UTC. Moon: New Moon Dec 9, 2026, 00:52 UTC; 2% illuminated Dec 10 — <a href="https://spaceandtelescope.com/moon-phase-today/" target="_blank" rel="noopener">spaceandtelescope.com</a>. Place probabilities are the OVATION grid value nearest each location, rounded to the nearest degree. Darkness hours are computed from latitude and the Sun's declination on Dec 10 (δ ≈ −22.9°). This page is a dated snapshot of NOAA data — for a live sky, check SWPC before you go out. Layout inspired by <a href="https://www.northernlightsmap.com/#map-section" target="_blank" rel="noopener">Northern Lights Map</a>, rebuilt the SkyWhy way: every number with its why. Hero photo: Stein Egil Liland (Pexels) via Squarespace CDN.</p>
+    <p><b>Data &amp; sources.</b> Aurora probabilities: NOAA SWPC OVATION model, <a href="https://services.swpc.noaa.gov/json/ovation_aurora_latest.json" target="_blank" rel="noopener">ovation_aurora_latest.json</a> (observed Dec 10, 2026, 15:32 UTC; forecast 16:45 UTC). Kp observed &amp; forecast: <a href="https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json" target="_blank" rel="noopener">NOAA planetary K-index forecast</a>. Solar wind &amp; magnetic field: NOAA RTSW feeds (<a href="https://services.swpc.noaa.gov/json/rtsw/rtsw_wind_1m.json" target="_blank" rel="noopener">wind</a> · <a href="https://services.swpc.noaa.gov/json/rtsw/rtsw_mag_1m.json" target="_blank" rel="noopener">mag</a>), latest values Dec 9, 2026, ~15:40 UTC. Moon: New Moon Dec 9, 2026, 00:52 UTC; 2% illuminated Dec 10 — <a href="https://spaceandtelescope.com/moon-phase-today/" target="_blank" rel="noopener">spaceandtelescope.com</a>. Place probabilities are the OVATION grid value nearest each location, rounded to the nearest degree. Darkness hours are computed from latitude and the Sun's declination on Dec 10 (δ ≈ −22.9°). Place search in “Your chances, where you are” uses the <a href="https://open-meteo.com/en/docs/geocoding-api" target="_blank" rel="noopener">Open-Meteo geocoding API</a>; device coordinates never leave the browser. This page is a dated snapshot of NOAA data — for a live sky, check SWPC before you go out. Layout inspired by <a href="https://www.northernlightsmap.com/#map-section" target="_blank" rel="noopener">Northern Lights Map</a>, rebuilt the SkyWhy way: every number with its why. Hero photo: Stein Egil Liland (Pexels) via Squarespace CDN.</p>
   </footer>
 
 </div></div>
@@ -598,6 +659,231 @@ footer a{word-break:break-all}
       box.appendChild(b);
     });
   })();
+})();
+</script>
+<script>
+(function(){
+  "use strict";
+  var KP_NOW = 1.0, KP_PEAK = 2.33;
+  var DAY_MAX = [
+    {d:"Thu · Dec 10 (tonight)", max:2.33},
+    {d:"Fri · Dec 11", max:1.67},
+    {d:"Sat · Dec 12", max:1.67}
+  ];
+  var statusEl = document.getElementById('loc-status');
+  var detailEl = document.getElementById('my-detail');
+  var resultsEl = document.getElementById('loc-results');
+
+  function setStatus(msg, isErr){
+    statusEl.textContent = msg;
+    statusEl.className = 'loc-status' + (isErr ? ' err' : '');
+  }
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function darknessHours(lat){
+    var decl = -22.9 * Math.PI/180, phi = lat * Math.PI/180;
+    var c = -Math.tan(phi) * Math.tan(decl);
+    if (c <= -1) return {day:24, dark:0, label:"The Sun never sets in this season — no true darkness for aurora."};
+    if (c >= 1) return {day:0, dark:24, label:"Polar night — the Sun never rises; darkness is not your limit tonight."};
+    var H = Math.acos(c);
+    var day = 2 * H * 180/Math.PI / 15;
+    return {day:day, dark:24-day, label:"\u2248 " + day.toFixed(1) + " h of daylight today, so \u2248 " + (24-day).toFixed(1) + " h with the Sun below the horizon."};
+  }
+  /* The watch-spot thresholds from the oval section, reused verbatim: if a
+     chosen place is one of (or right next to) a listed spot, its personal
+     forecast uses that spot's own Kp threshold — one shared table. */
+  var KNOWN_SPOTS = [
+    {name:"Tromsø", lat:69.65, lon:18.96, kpNeed:1},
+    {name:"Inuvik", lat:68.36, lon:-133.72, kpNeed:2},
+    {name:"Senja", lat:69.40, lon:17.00, kpNeed:2},
+    {name:"Kiruna", lat:67.86, lon:20.22, kpNeed:2},
+    {name:"Abisko", lat:68.35, lon:18.82, kpNeed:2},
+    {name:"Fairbanks", lat:64.84, lon:-147.72, kpNeed:3},
+    {name:"Lofoten", lat:68.15, lon:13.60, kpNeed:2},
+    {name:"Rovaniemi", lat:66.50, lon:25.73, kpNeed:3},
+    {name:"Yellowknife", lat:62.45, lon:-114.37, kpNeed:3},
+    {name:"Whitehorse", lat:60.72, lon:-135.05, kpNeed:4},
+    {name:"Reykjavík", lat:64.15, lon:-21.94, kpNeed:4},
+    {name:"Anchorage", lat:61.22, lon:-149.90, kpNeed:5},
+    {name:"Punta Arenas", lat:-53.16, lon:-70.90, kpNeed:5},
+    {name:"Ushuaia", lat:-54.80, lon:-68.30, kpNeed:5},
+    {name:"Invercargill", lat:-46.60, lon:168.35, kpNeed:5},
+    {name:"Stewart Island · Rakiura", lat:-46.98, lon:168.07, kpNeed:5},
+    {name:"Hobart", lat:-42.88, lon:147.32, kpNeed:6},
+    {name:"Aoraki · Mackenzie", lat:-43.73, lon:170.46, kpNeed:6}
+  ];
+  function knownSpot(lat, lon){
+    var best = null, bestD = 1.5;
+    KNOWN_SPOTS.forEach(function(s){
+      var dLat = lat - s.lat;
+      var dLon = (lon - s.lon) * Math.cos(s.lat * Math.PI/180);
+      var d = Math.sqrt(dLat*dLat + dLon*dLon);
+      if (d < bestD){ bestD = d; best = s; }
+    });
+    return best;
+  }
+  function kpNeeded(absLat){
+    if (absLat >= 69.5) return 1;
+    if (absLat >= 67) return 2;
+    if (absLat >= 64.5) return 3;
+    if (absLat >= 61) return 4;
+    if (absLat >= 53) return 5;
+    if (absLat >= 44) return 6;
+    if (absLat >= 38) return 7;
+    if (absLat >= 33) return 8;
+    return 9;
+  }
+  function kpNeededFor(lat, lon){
+    var s = knownSpot(lat, lon);
+    return s ? s.kpNeed : kpNeeded(Math.abs(lat));
+  }
+  function estimateChance(absLat, kp){
+    var center = 69 - 2.0 * kp;
+    var sigma = 5.5;
+    var maxProb = kp < 2 ? 8 + kp*4 : (kp < 4 ? 15 + kp*8 : 40 + kp*8);
+    if (maxProb > 90) maxProb = 90;
+    var diff = absLat - center;
+    var prob = maxProb * Math.exp(-(diff*diff) / (2*sigma*sigma));
+    if (absLat < 30) prob *= 0.2;
+    if (absLat < 20) prob *= 0.3;
+    return Math.max(0, Math.round(prob));
+  }
+  function ratingFor(prob, dark){
+    if (dark < 2) return ["No darkness to watch in", "bad"];
+    if (prob >= 40) return ["Worth staying up for", "good"];
+    if (prob >= 15) return ["Fair — look if you're out", "mid"];
+    if (prob >= 5) return ["Low — a faint arc is possible", "mid"];
+    if (prob >= 1) return ["Very low — horizon watch only", "bad"];
+    return ["Effectively zero tonight", "bad"];
+  }
+  function fmtCoord(v, pos, neg){
+    return Math.abs(v).toFixed(2) + "\u00B0 " + (v >= 0 ? pos : neg);
+  }
+  function localWindow(lon){
+    var off = lon / 15;
+    function conv(utcH){
+      var h = utcH + off;
+      h = ((h % 24) + 24) % 24;
+      var hh = Math.floor(h), mm = Math.round((h - hh) * 60);
+      if (mm === 60){ mm = 0; hh = (hh + 1) % 24; }
+      return String(hh).padStart(2,'0') + ":" + String(mm).padStart(2,'0');
+    }
+    return conv(18) + "\u2013" + conv(24) + " local solar time (from the 18:00\u201300:00 UTC window)";
+  }
+  function renderForecast(place){
+    var lat = place.lat, lon = place.lon;
+    var absLat = Math.abs(lat);
+    var need = kpNeededFor(lat, lon);
+    var d = darknessHours(lat);
+    var nowP = estimateChance(absLat, KP_NOW);
+    var peakP = estimateChance(absLat, KP_PEAK);
+    if (d.dark < 2){ nowP = 0; peakP = 0; }
+    var r = ratingFor(peakP, d.dark);
+    var hemiWord = lat >= 0 ? "north" : "south";
+    var verdictTxt;
+    if (d.dark < 2) verdictTxt = "It doesn't get dark where you are in this season, so even a strong oval would be washed out by daylight. Your aurora season is the opposite half of the year.";
+    else if (KP_PEAK >= need) verdictTxt = "Tonight's peak Kp " + KP_PEAK.toFixed(1) + " clears the \u2248 Kp " + need + " your latitude usually needs — if the oval leans your way, look " + hemiWord + " during the best window. Clouds, which this snapshot can't see, are your remaining wildcard.";
+    else verdictTxt = "Tonight's peak Kp " + KP_PEAK.toFixed(1) + " falls short of the \u2248 Kp " + need + " your latitude usually needs for overhead aurora. On a night like this, your realistic hope is a faint glow low on the " + hemiWord + "ern horizon — and the honest move is to wait for a Kp " + need + "+ night.";
+    var daysHtml = DAY_MAX.map(function(day){
+      var p = d.dark < 2 ? 0 : estimateChance(absLat, day.max);
+      var clears = day.max >= need;
+      return '<div class="day-cell"><div class="dk">' + esc(day.d) + '</div><div class="dv mono">Max Kp ' + day.max.toFixed(1) + ' \u00B7 \u2248' + p + '%</div><div class="ds">' + (clears ? "Clears your \u2248 Kp " + need + " threshold — your best night of the three." : "Below your \u2248 Kp " + need + " threshold — a quiet night at your latitude.") + '</div></div>';
+    }).join('');
+    detailEl.innerHTML =
+      '<div class="detail" style="margin-top:4px;box-shadow:none">'
+      + '<h3>' + esc(place.name) + (place.meta ? ' <span style="color:var(--muted);font-weight:500">\u00B7 ' + esc(place.meta) + '</span>' : '') + '</h3>'
+      + '<div class="dgrid">'
+      + '<div class="dcell"><div class="dk">Your chance \u00B7 now</div><div class="dv mono">' + nowP + '%</div><div class="ds">Estimated, at Kp ' + KP_NOW.toFixed(1) + ' (snapshot, 15:32 UTC)</div></div>'
+      + '<div class="dcell"><div class="dk">Your chance \u00B7 tonight\u2019s peak</div><div class="dv mono">' + peakP + '%</div><div class="ds">Estimated, at Kp ' + KP_PEAK.toFixed(1) + ' \u00B7 21:00 UTC</div></div>'
+      + '<div class="dcell"><div class="dk">Tonight\u2019s rating</div><div class="dv" style="font-size:1rem;padding-top:4px">' + r[0] + '</div><div class="ds">Combined with your darkness &amp; the 2% Moon</div></div>'
+      + '<div class="dcell"><div class="dk">Kp you usually need</div><div class="dv mono">\u2248 ' + need + '</div><div class="ds">For overhead aurora at ' + fmtCoord(lat,'N','S') + '</div></div>'
+      + '<div class="dcell"><div class="dk">Your coordinates</div><div class="dv" style="font-size:1rem;padding-top:4px">' + fmtCoord(lat,'N','S') + ', ' + fmtCoord(lon,'E','W') + '</div><div class="ds">' + (place.tz ? 'Time zone: ' + esc(place.tz) + ' \u00B7 ' : '') + 'Moon at 2% lit — no interference</div></div>'
+      + '<div class="dcell"><div class="dk">Sun below horizon</div><div class="dv mono">\u2248 ' + d.dark.toFixed(1) + ' h</div><div class="ds">' + esc(d.label) + '</div></div>'
+      + '<div class="dcell"><div class="dk">Best window</div><div class="dv" style="font-size:1rem;padding-top:4px">18:00\u201300:00 UTC</div><div class="ds">\u2248 ' + esc(localWindow(lon)) + '</div></div>'
+      + '<div class="dcell"><div class="dk">Where to look</div><div class="dv" style="font-size:1rem;padding-top:4px">Face ' + hemiWord + '</div><div class="ds">Away from town lights; give your eyes 20 minutes to adapt</div></div>'
+      + '</div>'
+      + '<p>' + esc(verdictTxt) + '</p>'
+      + '<div class="day-row">' + daysHtml + '</div>'
+      + '<p style="color:var(--muted)">Estimate, not a live OVATION grid value: it\u2019s computed on your device from your latitude, the NOAA Kp forecast in this snapshot, and today\u2019s darkness at your latitude. It can\u2019t see your clouds — check your local sky before you commit to the cold.</p>'
+      + '</div>';
+    setStatus('Showing the forecast for ' + place.name + (place.meta ? ', ' + place.meta : '') + ' — ' + fmtCoord(lat,'N','S') + ', ' + fmtCoord(lon,'E','W') + '.', false);
+    detailEl.scrollIntoView({behavior:'smooth', block:'nearest'});
+  }
+
+  /* --- hero CTA scrolls to the panel --- */
+  document.getElementById('btn-enter-location').addEventListener('click', function(){
+    document.getElementById('my-location').scrollIntoView({behavior:'smooth'});
+    setTimeout(function(){ document.getElementById('loc-input').focus({preventScroll:true}); }, 450);
+  });
+
+  /* --- device location --- */
+  var deviceBtn = document.getElementById('btn-device-location');
+  var deviceLabel = document.getElementById('device-btn-label');
+  deviceBtn.addEventListener('click', function(){
+    if (!('geolocation' in navigator)){
+      setStatus('This browser doesn\u2019t offer device location. Type your town in the other box instead — the forecast works exactly the same.', true);
+      return;
+    }
+    deviceBtn.disabled = true;
+    deviceLabel.textContent = 'Reading your location\u2026';
+    setStatus('Asking your browser for your location — tap Allow on its prompt. Nothing is uploaded; the math happens here.', false);
+    navigator.geolocation.getCurrentPosition(function(pos){
+      deviceBtn.disabled = false;
+      deviceLabel.textContent = 'Use my device location';
+      var lat = pos.coords.latitude, lon = pos.coords.longitude;
+      var place = {name:'Your device location', meta:'', lat:lat, lon:lon, tz:(window.Intl && Intl.DateTimeFormat ? (Intl.DateTimeFormat().resolvedOptions().timeZone || '') : '')};
+      resultsEl.innerHTML = '';
+      renderForecast(place);
+    }, function(err){
+      deviceBtn.disabled = false;
+      deviceLabel.textContent = 'Use my device location';
+      var msg = 'Couldn\u2019t read your device location.';
+      if (err && err.code === 1) msg = 'Location permission was denied, so this browser won\u2019t share where you are. No problem — type your town in the other box and you\u2019ll get the same forecast.';
+      else if (err && err.code === 2) msg = 'Your device couldn\u2019t work out its position right now. Try again outside or near a window — or type your town in the other box instead.';
+      else if (err && err.code === 3) msg = 'Reading your location timed out. Try again, or type your town in the other box instead.';
+      setStatus(msg, true);
+    }, {enableHighAccuracy:false, timeout:12000, maximumAge:600000});
+  });
+
+  /* --- place search (Open-Meteo geocoding) --- */
+  var form = document.getElementById('loc-form');
+  var input = document.getElementById('loc-input');
+  var searchBtn = document.getElementById('loc-search-btn');
+  form.addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var q = input.value.trim();
+    resultsEl.innerHTML = '';
+    if (q.length < 2){ setStatus('Type at least a couple of letters of a town or city name, then tap Search.', true); return; }
+    if (!window.fetch){ setStatus('This browser can\u2019t run the place search. Use the device-location button instead.', true); return; }
+    searchBtn.disabled = true; searchBtn.textContent = 'Searching\u2026';
+    setStatus('Searching for \u201C' + q + '\u201D\u2026', false);
+    fetch('https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(q) + '&count=6&language=en&format=json')
+      .then(function(r){ if (!r.ok) throw new Error('search failed'); return r.json(); })
+      .then(function(j){
+        searchBtn.disabled = false; searchBtn.textContent = 'Search';
+        var list = (j && j.results) || [];
+        if (!list.length){ setStatus('No place matched \u201C' + q + '\u201D. Check the spelling, or try the nearest bigger town.', true); return; }
+        setStatus(list.length + (list.length === 1 ? ' place' : ' places') + ' matched \u201C' + q + '\u201D — tap yours:', false);
+        list.forEach(function(item){
+          var meta = [item.admin1, item.country].filter(Boolean).join(', ');
+          var b = document.createElement('button');
+          b.type = 'button'; b.className = 'loc-result';
+          b.innerHTML = '<span><span class="lr-name">' + esc(item.name) + '</span><br><span class="lr-meta">' + esc(meta) + '</span></span><span class="lr-coords">' + fmtCoord(item.latitude,'N','S') + '<br>' + fmtCoord(item.longitude,'E','W') + '</span>';
+          b.addEventListener('click', function(){
+            resultsEl.innerHTML = '';
+            renderForecast({name:item.name, meta:meta, lat:item.latitude, lon:item.longitude, tz:item.timezone || ''});
+          });
+          resultsEl.appendChild(b);
+        });
+      })
+      .catch(function(){
+        searchBtn.disabled = false; searchBtn.textContent = 'Search';
+        setStatus('The place search couldn\u2019t be reached — it needs an internet connection. Check you\u2019re online and try again, or use the device-location button.', true);
+      });
+  });
 })();
 </script>
 </body>
