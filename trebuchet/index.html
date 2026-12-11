@@ -1,0 +1,889 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Interactive Trebuchet</title>
+<!-- Self-contained document: no external CSS or JS requests. Render-blocking
+     assets in <head> can leave public-link visitors (no account, in-app
+     browsers) staring at a blank white page if an asset request stalls or is
+     refused, so everything this page needs is inline below. -->
+<style>
+  :root{
+    --bg:#05050f;
+    --ink:#f5f5f7;
+    --ink-dim:rgba(245,245,247,.62);
+    --ink-faint:rgba(245,245,247,.42);
+    --glass:rgba(255,255,255,.075);
+    --glass-strong:rgba(255,255,255,.11);
+    --stroke:rgba(255,255,255,.16);
+    --teal:#64d2ff;
+    --violet:#bf5af2;
+    --orange:#ff9f0a;
+    --green:#30d158;
+    --accent:#64d2ff;
+    --radius:26px;
+    --bottom-padding:0px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    min-height:100vh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    overflow-x:hidden;
+  }
+  /* ---------- live mesh gradient background ---------- */
+  .mesh{position:fixed;inset:0;z-index:0;overflow:hidden;background:linear-gradient(180deg,#070714 0%,#0d0719 100%)}
+  .blob{position:absolute;border-radius:50%;filter:blur(70px);will-change:transform}
+  .b1{width:55vmax;height:55vmax;left:-14vmax;top:-16vmax;background:radial-gradient(circle at 40% 40%,rgba(10,132,255,.55),rgba(10,132,255,0) 65%);animation:drift1 26s ease-in-out infinite alternate}
+  .b2{width:48vmax;height:48vmax;right:-12vmax;top:-10vmax;background:radial-gradient(circle at 50% 50%,rgba(191,90,242,.50),rgba(191,90,242,0) 65%);animation:drift2 32s ease-in-out infinite alternate}
+  .b3{width:52vmax;height:52vmax;right:-6vmax;bottom:-22vmax;background:radial-gradient(circle at 50% 50%,rgba(255,55,95,.34),rgba(255,55,95,0) 65%);animation:drift3 38s ease-in-out infinite alternate}
+  .b4{width:42vmax;height:42vmax;left:-8vmax;bottom:-18vmax;background:radial-gradient(circle at 50% 50%,rgba(48,209,88,.20),rgba(48,209,88,0) 65%);animation:drift1 44s ease-in-out infinite alternate-reverse}
+  .b5{width:36vmax;height:36vmax;left:38%;top:32%;background:radial-gradient(circle at 50% 50%,rgba(100,210,255,.22),rgba(100,210,255,0) 65%);animation:drift2 30s ease-in-out infinite alternate-reverse}
+  @keyframes drift1{from{transform:translate(0,0) scale(1)}to{transform:translate(7vmax,5vmax) scale(1.08)}}
+  @keyframes drift2{from{transform:translate(0,0) scale(1.05)}to{transform:translate(-6vmax,6vmax) scale(.96)}}
+  @keyframes drift3{from{transform:translate(0,0)}to{transform:translate(-8vmax,-5vmax)}}
+  @media (prefers-reduced-motion: reduce){
+    .blob{animation:none}
+  }
+
+  .wrap{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:22px 18px 34px}
+
+  /* ---------- header ---------- */
+  header.top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin:6px 2px 16px}
+  h1{font-size:clamp(30px,5vw,40px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em}
+  .sub{margin:6px 0 0;color:var(--ink-dim);font-size:clamp(14px,2.4vw,16.5px)}
+  .chip{flex:0 0 auto;background:var(--glass-strong);border:1px solid var(--stroke);border-radius:999px;padding:9px 16px;font-size:13.5px;font-weight:600;color:rgba(245,245,247,.88);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);margin-top:4px}
+
+  /* ---------- layout ---------- */
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:16px;align-items:start}
+  @media (max-width:920px){.layout{grid-template-columns:1fr}}
+  .col{display:flex;flex-direction:column;gap:16px;min-width:0}
+
+  .glass{
+    background:var(--glass);
+    border:1px solid var(--stroke);
+    border-radius:var(--radius);
+    backdrop-filter:blur(22px) saturate(1.5);
+    -webkit-backdrop-filter:blur(22px) saturate(1.5);
+    box-shadow:0 18px 40px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.08);
+  }
+  .card{padding:20px 22px}
+  .label{font-size:12px;font-weight:700;letter-spacing:.09em;color:var(--ink-faint);text-transform:uppercase;margin:0 0 6px}
+  .big{font-size:44px;font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0;font-variant-numeric:tabular-nums}
+  .big small{font-size:22px;font-weight:700;color:var(--ink-dim)}
+  .rows{margin-top:12px;display:flex;flex-direction:column}
+  .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:7px 0;border-top:1px solid rgba(255,255,255,.07)}
+  .row:first-child{border-top:none}
+  .row .k{color:var(--ink-dim);font-size:14.5px}
+  .row .v{font-weight:650;font-size:14.5px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .row .v.dim{color:var(--ink-faint);font-weight:500}
+  .verdict{display:inline-flex;align-items:center;gap:7px;margin-top:12px;background:rgba(48,209,88,.16);border:1px solid rgba(48,209,88,.35);color:#8ff5ab;font-size:13.5px;font-weight:650;padding:8px 13px;border-radius:999px}
+  .verdict.warn{background:rgba(255,159,10,.14);border-color:rgba(255,159,10,.35);color:#ffc46b}
+  .note{font-size:13px;color:var(--ink-faint);line-height:1.45;margin:10px 0 0}
+
+  /* ---------- scene ---------- */
+  .scene-card{padding:14px 14px 16px}
+  .scene-head{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between;padding:4px 8px 10px}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--ink-dim)}
+  .legend span{display:inline-flex;align-items:center;gap:7px}
+  .sw{width:26px;height:0;border-top:2.5px solid rgba(255,255,255,.75);display:inline-block}
+  .sw.dash{border-top-style:dashed}
+  .sw.dot{border-top:none;width:26px;height:7px;border-radius:99px;background:rgba(255,255,255,.45);position:relative}
+  .sw.dot::after{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;border-radius:50%;background:#fff;transform:translate(-50%,-50%)}
+  canvas#scene{display:block;width:100%;height:auto;aspect-ratio:16/9.4;border-radius:16px;background:rgba(255,255,255,.03)}
+  @media (max-width:560px){canvas#scene{aspect-ratio:4/3.4}}
+
+  .scene-foot{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px 6px 2px}
+  .seg{display:flex;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:4px;gap:2px}
+  .seg button{
+    appearance:none;border:0;background:transparent;color:var(--ink-dim);
+    font:inherit;font-size:14.5px;font-weight:650;padding:9px 16px;border-radius:999px;cursor:pointer;min-height:40px;min-width:64px;
+    transition:background .18s,color .18s;
+  }
+  .seg button[aria-pressed="true"]{background:rgba(255,255,255,.94);color:#111}
+  .seg button.custom-on{background:rgba(48,209,88,.9);color:#08130b}
+  .launch{
+    appearance:none;border:0;cursor:pointer;font:inherit;font-weight:750;font-size:16.5px;
+    color:#081018;background:linear-gradient(180deg,#8fdcff,#3fb9f2);
+    padding:13px 30px;border-radius:999px;min-height:48px;min-width:150px;
+    box-shadow:0 8px 24px rgba(60,170,240,.35);
+    transition:transform .12s, filter .12s;
+  }
+  .launch:hover{filter:brightness(1.07)}
+  .launch:active{transform:scale(.97)}
+  .launch:disabled{opacity:.55;cursor:default;transform:none}
+  .live-range{font-size:14px;color:var(--ink-dim);font-variant-numeric:tabular-nums}
+  .live-range b{color:var(--ink);font-size:17px}
+
+  /* ---------- controls ---------- */
+  .controls{padding:20px 22px 8px}
+  .ctl{padding:12px 0 14px;border-top:1px solid rgba(255,255,255,.07)}
+  .ctl:first-of-type{border-top:none}
+  .ctl-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+  .ctl-head label{font-size:15px;font-weight:650}
+  .ctl-head .hint{font-size:12.5px;color:var(--ink-faint);font-weight:500}
+  .valbox{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.12);border-radius:11px;padding:4px 10px}
+  .valbox input{width:64px;background:transparent;border:0;color:var(--ink);font:inherit;font-size:16px;font-weight:750;text-align:right;font-variant-numeric:tabular-nums;outline:none;min-height:32px}
+  .valbox .unit{color:var(--ink-dim);font-size:13.5px;font-weight:600}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;cursor:pointer;margin:0}
+  input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:linear-gradient(90deg,var(--accent) var(--fill,50%),rgba(255,255,255,.16) var(--fill,50%))}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;margin-top:-11px;box-shadow:0 2px 10px rgba(0,0,0,.45);border:none}
+  input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:rgba(255,255,255,.16)}
+  input[type=range]::-moz-range-progress{height:6px;border-radius:99px;background:var(--accent)}
+  input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#fff;border:none;box-shadow:0 2px 10px rgba(0,0,0,.45)}
+  .ticks{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink-faint);margin-top:-6px;font-variant-numeric:tabular-nums}
+  .toggles{display:flex;flex-wrap:wrap;gap:10px;padding:14px 0 16px}
+  .toggle{display:inline-flex;align-items:center;gap:9px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:8px 14px 8px 10px;font-size:14px;font-weight:600;cursor:pointer;min-height:44px}
+  .toggle input{-webkit-appearance:none;appearance:none;width:42px;height:26px;min-height:26px;border-radius:99px;background:rgba(255,255,255,.25);position:relative;transition:background .18s;flex:0 0 auto;margin:0;cursor:pointer;border:1px solid rgba(255,255,255,.18)}
+  .toggle input::after{content:"";position:absolute;left:3px;top:50%;transform:translateY(-50%);width:18px;height:18px;border-radius:50%;background:#fff;transition:left .18s;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+  .toggle input:checked{background:var(--green)}
+  .toggle input:checked::after{left:19px}
+  .toggle input:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+
+  /* ---------- comparison table ---------- */
+  .table-card{padding:20px 22px;margin-top:16px}
+  .table-card h2{font-size:19px;margin:0 0 4px;font-weight:750;letter-spacing:-.01em}
+  .table-card .sub2{color:var(--ink-dim);font-size:13.5px;margin:0 0 14px;line-height:1.45}
+  .trow{display:grid;grid-template-columns:86px 1fr 1fr 1fr;gap:10px;align-items:center;padding:11px 12px;border-radius:14px;cursor:pointer;border:1px solid transparent;background:transparent;width:100%;text-align:left;font:inherit;color:inherit;min-height:52px}
+  .trow:hover{background:rgba(255,255,255,.05)}
+  .trow.sel{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14)}
+  .trow .mass{font-weight:800;font-size:16px;display:flex;align-items:center;gap:8px}
+  .dotc{width:11px;height:11px;border-radius:50%;flex:0 0 auto}
+  .trow .cell{font-size:13.5px;color:var(--ink-dim);line-height:1.35}
+  .trow .cell b{display:block;color:var(--ink);font-size:15px;font-variant-numeric:tabular-nums}
+  .thead{display:grid;grid-template-columns:86px 1fr 1fr 1fr;gap:10px;padding:0 12px 6px;font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-faint)}
+  @media (max-width:560px){
+    .trow,.thead{grid-template-columns:74px 1fr 1fr}
+    .trow .cell.err,.thead .err{display:none}
+  }
+
+  /* ---------- footer bar ---------- */
+  .footbar{margin-top:16px;padding:18px 22px}
+  .footbar .f1{font-size:15px;font-weight:600;color:rgba(245,245,247,.85);line-height:1.5}
+  .footbar .f2{font-size:14px;color:var(--ink-faint);margin-top:5px;line-height:1.5}
+  .footbar .f2 b{color:var(--ink-dim);font-weight:650}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  /* ---------- inline math (no typesetting library) ---------- */
+  .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .12em;font-size:.94em;line-height:1.3}
+  .frac .num{border-bottom:1.6px solid currentColor;padding:0 .45em .05em}
+  .frac .den{padding:.05em .45em 0}
+  .rad{border-top:1.6px solid currentColor;padding:.12em .08em 0 0}
+  .footbar sub,.footbar sup{font-size:.68em}
+</style>
+</head>
+<body>
+<div class="mesh" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div><div class="blob b5"></div></div>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Trebuchet</h1>
+      <p class="sub">PH 150 · Energy model + Euler flight — move the counterweight and launch</p>
+    </div>
+    <div class="chip">Lab 7 · Extension</div>
+  </header>
+
+  <div class="layout">
+    <!-- ================= MAIN COLUMN ================= -->
+    <div class="col">
+      <section class="glass scene-card" aria-label="Trebuchet simulation">
+        <div class="scene-head">
+          <div class="legend">
+            <span><i class="sw dash"></i> Model (selected <i>η</i>)</span>
+            <span><i class="sw"></i> Fitted to measured</span>
+            <span><i class="sw dot"></i> Measured ± SE (n = 5)</span>
+          </div>
+          <span class="live-range" id="liveRange">Predicted range: <b>—</b></span>
+        </div>
+        <canvas id="scene" width="960" height="564" aria-label="Animation of the trebuchet launching the ball"></canvas>
+        <noscript><p style="padding:10px 8px 0;margin:0;color:var(--ink-dim);font-size:14px">This simulation needs JavaScript enabled to run — please open the link in a browser with JavaScript on.</p></noscript>
+        <div class="scene-foot">
+          <div class="seg" role="group" aria-label="Counterweights measured in the lab">
+            <button type="button" data-preset="0" aria-pressed="true">149 g</button>
+            <button type="button" data-preset="1" aria-pressed="false">311 g</button>
+            <button type="button" data-preset="2" aria-pressed="false">453 g</button>
+          </div>
+          <button type="button" class="launch" id="launchBtn">▶ Launch</button>
+        </div>
+      </section>
+
+      <section class="glass controls" aria-label="Model controls">
+        <div class="ctl">
+          <div class="ctl-head">
+            <label for="massRange">Counterweight mass <span class="hint">— the mass you see on the arm</span></label>
+            <div class="valbox"><input id="massNum" type="number" min="50" max="800" step="1" value="149" inputmode="numeric" aria-label="Counterweight mass in grams"><span class="unit">g</span></div>
+          </div>
+          <input type="range" id="massRange" min="50" max="800" step="1" value="149">
+          <div class="ticks"><span>50 g</span><span>149 g</span><span>311 g</span><span>453 g</span><span>800 g</span></div>
+        </div>
+
+        <div class="ctl">
+          <div class="ctl-head">
+            <label for="etaRange">Efficiency <i>η</i> <span class="hint">— fraction of the energy that reaches the ball</span></label>
+            <div class="valbox"><input id="etaNum" type="number" min="0.30" max="0.80" step="0.01" value="0.55" inputmode="decimal" aria-label="Efficiency eta"><span class="unit"></span></div>
+          </div>
+          <input type="range" id="etaRange" min="0.30" max="0.80" step="0.01" value="0.55">
+          <div class="ticks"><span>0.30</span><span>0.50 ≈ fitted</span><span>0.55 report</span><span>0.80</span></div>
+        </div>
+
+        <div class="ctl">
+          <div class="ctl-head">
+            <label for="thetaRange">Release angle <i>θ</i></label>
+            <div class="valbox"><input id="thetaNum" type="number" min="20" max="60" step="1" value="40" inputmode="numeric" aria-label="Release angle in degrees"><span class="unit">°</span></div>
+          </div>
+          <input type="range" id="thetaRange" min="20" max="60" step="1" value="40">
+          <div class="ticks"><span>20°</span><span>40°</span><span>60°</span></div>
+        </div>
+
+        <div class="ctl">
+          <div class="ctl-head">
+            <label for="dhRange">Counterweight drop <i>Δh</i></label>
+            <div class="valbox"><input id="dhNum" type="number" min="0.10" max="0.25" step="0.01" value="0.17" inputmode="decimal" aria-label="Counterweight drop in meters"><span class="unit">m</span></div>
+          </div>
+          <input type="range" id="dhRange" min="0.10" max="0.25" step="0.01" value="0.17">
+          <div class="ticks"><span>0.10 m</span><span>0.17 m</span><span>0.25 m</span></div>
+        </div>
+
+        <div class="toggles">
+          <label class="toggle"><input type="checkbox" id="dragToggle" checked>Air drag</label>
+          <label class="toggle"><input type="checkbox" id="slowToggle" checked>Slow motion</label>
+          <label class="toggle"><input type="checkbox" id="ghostToggle" checked>Show the 3 measured trajectories</label>
+        </div>
+      </section>
+
+      <section class="glass table-card" aria-label="Comparison with measurements">
+        <h2>Model vs. what we measured in the lab</h2>
+        <p class="sub2">The three real counterweights from the project, with <i>η</i> = 0.55. Tap a row to load that mass. The gap between predicted and measured always stays below the experimental uncertainty — that's why the report's verdict is that the model works.</p>
+        <div class="thead"><span>Mass</span><span>Predicted</span><span>Measured (n=5)</span><span class="err">Error vs. uncertainty</span></div>
+        <div id="presetTable"></div>
+      </section>
+    </div>
+
+    <!-- ================= RIGHT COLUMN ================= -->
+    <div class="col">
+      <section class="glass card" aria-label="Counterweight">
+        <p class="label">Counterweight</p>
+        <p class="big"><span id="hudMass">149</span> <small>g</small></p>
+        <div class="rows">
+          <div class="row"><span class="k">Potential energy <i>M g Δh</i></span><span class="v" id="hudEnergy">—</span></div>
+          <div class="row"><span class="k">Energy reaching the ball (<i>η</i>)</span><span class="v" id="hudEnergyBall">—</span></div>
+          <div class="row"><span class="k">Mass size in scene</span><span class="v" id="hudSize">—</span></div>
+        </div>
+        <p class="note" id="hudMassNote">Lab-measured mass — real data to compare below.</p>
+      </section>
+
+      <section class="glass card" aria-label="Launch">
+        <p class="label">Launch</p>
+        <div class="rows" style="margin-top:2px">
+          <div class="row"><span class="k"><i>v</i><sub>0</sub> model</span><span class="v" id="hudV0">—</span></div>
+          <div class="row"><span class="k"><i>v</i><sub>0</sub> fitted to measured</span><span class="v" id="hudV0fit">—</span></div>
+          <div class="row"><span class="k">Fitted <i>η</i></span><span class="v" id="hudEtaFit">—</span></div>
+          <div class="row"><span class="k">Max height</span><span class="v" id="hudHmax">—</span></div>
+          <div class="row"><span class="k">Flight time</span><span class="v" id="hudTflight">—</span></div>
+        </div>
+      </section>
+
+      <section class="glass card" aria-label="Range">
+        <p class="label">Range</p>
+        <p class="big"><span id="hudRange">—</span> <small>cm</small></p>
+        <div class="rows">
+          <div class="row"><span class="k">Predicted (model)</span><span class="v" id="hudPred">—</span></div>
+          <div class="row"><span class="k">Without drag it would be</span><span class="v" id="hudNoDrag">—</span></div>
+          <div class="row"><span class="k">Measured (n = 5)</span><span class="v" id="hudMeas">—</span></div>
+          <div class="row"><span class="k">Gap</span><span class="v" id="hudGap">—</span></div>
+        </div>
+        <div id="hudVerdict"></div>
+      </section>
+    </div>
+  </div>
+
+  <footer class="glass footbar">
+    <div class="f1"><i>Δh</i> = 0.17 m &nbsp;·&nbsp; <i>y</i><sub>0</sub> = 0.70 m &nbsp;·&nbsp; <i>θ</i> ≈ 40° &nbsp;·&nbsp; 9 g ball &nbsp;·&nbsp; <i>r</i> = 3.08 &nbsp;·&nbsp; Euler <i>Δt</i> = 0.01 s &nbsp;·&nbsp; <i>C</i><sub>d</sub> = 0.47 &nbsp;·&nbsp; <i>ρ</i> = 1.23 kg/m<sup>3</sup></div>
+    <div class="f2"><b><i>v</i><sub>0</sub> = √<span class="rad"><span class="frac"><span class="num">2 <i>η M g Δh</i></span><span class="den"><i>m</i> + <i>M</i>/<i>r</i><sup>2</sup></span></span></span></b> &nbsp;→&nbsp; Euler with quadratic drag &nbsp;→&nbsp; range <i>R</i>. &nbsp;Same physics as the PH 150 report: the energy model gives <i>v</i><sub>0</sub> and the Euler integrator follows the ball until it hits the ground.</div>
+  </footer>
+  <p class="sr" aria-live="polite" id="livePolite"></p>
+</div>
+
+<script>
+"use strict";
+/* =====================================================================
+   PHYSICS — identical to the report / Python script
+   ===================================================================== */
+var G = 9.8, RHO = 1.23, CD = 0.47;
+var M_BALL = 0.009, R_BALL = 0.010;
+var Y0 = 0.70, DT = 0.01;
+var DH0 = 0.17, ARM_RATIO = 3.08, ETA0 = 0.55, THETA0 = 40.0;
+var ETA_UNC = 0.07;
+var PRESET_MASSES = [0.149, 0.311, 0.453];
+var LAUNCHES = [[144,160,145,150,171],[180,183,183,190,180],[201,208,178,188,199]];
+var DELTA_R = [19.6, 25.6, 28.0];
+var COLORS = ["#64D2FF", "#BF5AF2", "#FF9F0A"];
+var CUSTOM_COLOR = "#30D158";
+
+function v0Model(M, eta, dh){
+  return Math.sqrt(2 * eta * M * G * dh / (M_BALL + M / (ARM_RATIO * ARM_RATIO)));
+}
+function eulerFlight(v0, thetaDeg, useDrag){
+  var A = Math.PI * R_BALL * R_BALL;
+  var th = thetaDeg * Math.PI / 180;
+  var x = 0, y = Y0, vx = v0 * Math.cos(th), vy = v0 * Math.sin(th), t = 0;
+  var T = [0], X = [x], Y = [y], hmax = y;
+  var guard = 0;
+  while (y > 0 && guard++ < 10000){
+    var ax = 0, ay = -G;
+    if (useDrag){
+      var v = Math.hypot(vx, vy);
+      var k = 0.5 * CD * RHO * A * v / M_BALL;
+      ax = -k * vx; ay = -G - k * vy;
+    }
+    x += vx * DT; y += vy * DT;
+    vx += ax * DT; vy += ay * DT;
+    t += DT;
+    if (y > hmax) hmax = y;
+    T.push(t); X.push(x); Y.push(y);
+  }
+  var n = T.length;
+  if (n >= 2 && Y[n-1] < Y[n-2]){
+    var f = Y[n-2] / (Y[n-2] - Y[n-1]);
+    T[n-1] = T[n-2] + f * DT;
+    X[n-1] = X[n-2] + (X[n-1] - X[n-2]) * f;
+    Y[n-1] = 0;
+  }
+  return {T:T, X:X, Y:Y, range:X[n-1], tFlight:T[n-1], hmax:hmax};
+}
+function fitV0(Rtarget, thetaDeg){
+  var lo = 0.5, hi = 10.0;
+  for (var i = 0; i < 50; i++){
+    var mid = 0.5 * (lo + hi);
+    if (eulerFlight(mid, thetaDeg, true).range < Rtarget) lo = mid; else hi = mid;
+  }
+  return 0.5 * (lo + hi);
+}
+function meanSd(arr){
+  var m = arr.reduce(function(a,b){return a+b;},0) / arr.length;
+  var s = Math.sqrt(arr.reduce(function(a,b){return a + (b-m)*(b-m);},0) / (arr.length - 1));
+  return {mean:m, sd:s, se:s / Math.sqrt(arr.length)};
+}
+
+/* Data for the three measured shots (with report parameters) */
+var SHOTS = PRESET_MASSES.map(function(M, i){
+  var st = meanSd(LAUNCHES[i]);
+  var vm = v0Model(M, ETA0, DH0);
+  var pm = eulerFlight(vm, THETA0, true);
+  var vf = fitV0(st.mean / 100, THETA0);
+  var pf = eulerFlight(vf, THETA0, true);
+  var Rp = pm.range * 100;
+  var etaFit = (M_BALL + M / (ARM_RATIO*ARM_RATIO)) * vf * vf / (2 * M * G * DH0);
+  return {M:M, vm:vm, pm:pm, vf:vf, pf:pf, Rp:Rp, mean:st.mean, se:st.se, raw:LAUNCHES[i],
+          eta:etaFit, gap:Math.abs(st.mean - Rp), pct:Math.abs(st.mean - Rp) / Rp * 100,
+          frac:DELTA_R[i] / Rp * 100, color:COLORS[i]};
+});
+
+/* =====================================================================
+   STATE
+   ===================================================================== */
+var state = { M: 0.149, eta: ETA0, theta: THETA0, dh: DH0, drag: true, slow: true, ghosts: true };
+function presetIndex(){
+  for (var i = 0; i < 3; i++) if (Math.abs(state.M - PRESET_MASSES[i]) < 0.0005) return i;
+  return -1;
+}
+function accentColor(){
+  var p = presetIndex();
+  return p >= 0 ? COLORS[p] : CUSTOM_COLOR;
+}
+function currentCalc(){
+  var v0 = v0Model(state.M, state.eta, state.dh);
+  var fl = eulerFlight(v0, state.theta, state.drag);
+  var flNoDrag = eulerFlight(v0, state.theta, false);
+  return {v0:v0, fl:fl, flNoDrag:flNoDrag};
+}
+
+/* =====================================================================
+   SCENE (canvas)
+   ===================================================================== */
+var PIV = {x:-0.12, y:0.32}, REL = {x:0, y:Y0};
+var L_LONG = Math.hypot(REL.x - PIV.x, REL.y - PIV.y);
+var L_SHORT = 0.13;
+var PHI0 = 215 * Math.PI / 180;
+var PHI_R = Math.atan2(REL.y - PIV.y, REL.x - PIV.x);
+var FOLLOW = 42 * Math.PI / 180;
+
+var canvas = document.getElementById("scene");
+var ctx = canvas.getContext("2d");
+
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+var rng = mulberry32(7);
+var DUST = [];
+for (var d = 0; d < 16; d++) DUST.push({ang:(25 + rng()*130) * Math.PI/180, spd:0.25 + rng()*0.5});
+
+function smooth(u){ u = Math.max(0, Math.min(1, u)); return u*u*(3-2*u); }
+function cwSize(M){ return 0.10 * Math.sqrt(M / 0.453); }
+
+/* Animation: phases in wall-clock seconds */
+var ANIM = { playing:false, start:0, calc:null, landTime:0, flightDur:0 };
+var T_RESET = 0.45, T_SWING = 0.8;
+function slowFactor(){ return state.slow ? 0.55 : 1.0; }
+
+function armAngleAt(tau){
+  /* tau: seconds since launch started */
+  var end = PHI_R - FOLLOW;
+  if (tau < T_RESET) return end + (PHI0 - end) * smooth(tau / T_RESET);
+  var ts = tau - T_RESET;
+  if (ts < T_SWING){
+    var u = ts / T_SWING;
+    return PHI0 - (PHI0 - PHI_R) * (0.12*u + 0.88*u*u);
+  }
+  return PHI_R - FOLLOW * (1 - Math.exp(-(ts - T_SWING) * 4));
+}
+function interp(traj, tt){
+  var T = traj.T, X = traj.X, Y = traj.Y;
+  if (tt <= 0) return {x:X[0], y:Y[0]};
+  if (tt >= T[T.length-1]) return {x:X[X.length-1], y:0};
+  var lo = 0, hi = T.length - 1;
+  while (hi - lo > 1){ var mid = (lo + hi) >> 1; if (T[mid] <= tt) lo = mid; else hi = mid; }
+  var f = (tt - T[lo]) / (T[hi] - T[lo] || 1);
+  return {x: X[lo] + (X[hi]-X[lo])*f, y: Y[lo] + (Y[hi]-Y[lo])*f};
+}
+
+function viewFor(rangeM){
+  var xmax = Math.max(2.35, rangeM * 1.18 + 0.25);
+  return {xmin:-0.62, xmax:xmax, ymin:-0.16, ymax:1.32};
+}
+function makeProjector(view){
+  var W = canvas.width, H = canvas.height;
+  var sx = W / (view.xmax - view.xmin), sy = H / (view.ymax - view.ymin);
+  var s = Math.min(sx, sy);
+  return {
+    s: s,
+    px: function(x){ return (x - view.xmin) * s; },
+    py: function(y){ return H - (y - view.ymin) * s; }
+  };
+}
+function setupCanvas(){
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var w = canvas.clientWidth, h = canvas.clientHeight;
+  if (w > 0 && (canvas.width !== Math.round(w*dpr) || canvas.height !== Math.round(h*dpr))){
+    canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr);
+  }
+}
+
+function drawScene(now){
+  setupCanvas();
+  var calc = ANIM.playing ? ANIM.calc : currentCalc();
+  var view = viewFor(Math.max(calc.fl.range, presetIndex() >= 0 ? SHOTS[presetIndex()].pf.range : 0));
+  var P = makeProjector(view);
+  var W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+  var accent = accentColor();
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var lw = function(v){ return v * dpr * (W / 960); };
+
+  /* ground */
+  ctx.fillStyle = "rgba(255,255,255,0.045)";
+  ctx.fillRect(0, P.py(0), W, H - P.py(0));
+  ctx.strokeStyle = "rgba(255,255,255,0.35)"; ctx.lineWidth = lw(1.6);
+  ctx.beginPath(); ctx.moveTo(0, P.py(0)); ctx.lineTo(W, P.py(0)); ctx.stroke();
+  ctx.fillStyle = "rgba(255,255,255,0.45)";
+  ctx.font = (11.5 * dpr * (W/960)) + "px -apple-system, 'Segoe UI', sans-serif";
+  ctx.textAlign = "center";
+  for (var xv = 0; xv <= view.xmax; xv += 0.5){
+    ctx.strokeStyle = "rgba(255,255,255,0.4)"; ctx.lineWidth = lw(1.3);
+    ctx.beginPath(); ctx.moveTo(P.px(xv), P.py(0)); ctx.lineTo(P.px(xv), P.py(0) + lw(9)); ctx.stroke();
+    ctx.fillText(xv === 0 ? "0" : xv.toFixed(1) + " m", P.px(xv), P.py(0) + lw(26));
+  }
+
+  /* ghost trajectories of the 3 measured shots */
+  if (state.ghosts){
+    SHOTS.forEach(function(s, j){
+      if (ANIM.playing && j === presetIndex()) return;
+      ctx.strokeStyle = hexA(s.color, 0.30); ctx.lineWidth = lw(1.8);
+      ctx.setLineDash([lw(6), lw(6)]);
+      pathOf(s.pm, P); ctx.stroke();
+      ctx.setLineDash([]);
+      ring(P.px(s.Rp/100), P.py(0), lw(6.5), s.color, 0.55);
+    });
+  }
+
+  /* fitted trajectory of the active preset */
+  var pi = presetIndex();
+  if (pi >= 0 && !ANIM.playing){
+    ctx.strokeStyle = hexA(COLORS[pi], 0.85); ctx.lineWidth = lw(2.4);
+    pathOf(SHOTS[pi].pf, P); ctx.stroke();
+    drawMeasured(SHOTS[pi], P, lw, 1);
+  }
+  if (pi >= 0 && ANIM.playing){
+    ctx.strokeStyle = hexA(COLORS[pi], 0.35); ctx.lineWidth = lw(2.2);
+    pathOf(SHOTS[pi].pf, P); ctx.stroke();
+    drawMeasured(SHOTS[pi], P, lw, 0.9);
+  }
+
+  /* model trajectory with current parameters */
+  var tau = ANIM.playing ? (now - ANIM.start) / 1000 : -1;
+  var tRelease = T_RESET + T_SWING;
+  var inFlight = false, ballPos = null, landed = false, flightT = 0;
+  if (!ANIM.playing){
+    ctx.strokeStyle = hexA(accent, 0.95); ctx.lineWidth = lw(2.6);
+    ctx.setLineDash([lw(7), lw(6)]);
+    pathOf(calc.fl, P); ctx.stroke();
+    ctx.setLineDash([]);
+    ring(P.px(calc.fl.range), P.py(0), lw(7), accent, 0.95);
+  } else {
+    flightT = (tau - tRelease) * slowFactor();
+    if (tau < tRelease){
+      ctx.strokeStyle = hexA(accent, 0.35); ctx.lineWidth = lw(2.2);
+      ctx.setLineDash([lw(7), lw(6)]);
+      pathOf(calc.fl, P); ctx.stroke(); ctx.setLineDash([]);
+    } else if (flightT <= calc.fl.tFlight){
+      inFlight = true;
+      ballPos = interp(calc.fl, flightT);
+      /* trajectory already traveled */
+      ctx.strokeStyle = accent; ctx.lineWidth = lw(3); ctx.lineCap = "round";
+      ctx.beginPath();
+      var started = false;
+      for (var i = 0; i < calc.fl.T.length; i++){
+        if (calc.fl.T[i] > flightT) break;
+        if (!started){ ctx.moveTo(P.px(calc.fl.X[i]), P.py(calc.fl.Y[i])); started = true; }
+        else ctx.lineTo(P.px(calc.fl.X[i]), P.py(calc.fl.Y[i]));
+      }
+      if (started) ctx.lineTo(P.px(ballPos.x), P.py(ballPos.y));
+      ctx.stroke();
+      /* trail */
+      for (var q = 1; q <= 10; q++){
+        var bp = interp(calc.fl, Math.max(0, flightT - q * 0.018));
+        ctx.fillStyle = hexA(accent, 0.30 * (1 - q/11));
+        ctx.beginPath(); ctx.arc(P.px(bp.x), P.py(bp.y), lw(7) * (1 - q/14), 0, Math.PI*2); ctx.fill();
+      }
+    } else {
+      landed = true;
+      ctx.strokeStyle = accent; ctx.lineWidth = lw(3); ctx.lineCap = "round";
+      pathOf(calc.fl, P); ctx.stroke();
+      ring(P.px(calc.fl.range), P.py(0), lw(7), accent, 1);
+      /* dust */
+      var tl = (tau - tRelease) - calc.fl.tFlight / slowFactor();
+      if (tl >= 0 && tl < 0.7){
+        DUST.forEach(function(pt){
+          var pxm = calc.fl.range + pt.spd * Math.cos(pt.ang) * tl * 0.7;
+          var pym = Math.max(pt.spd * Math.sin(pt.ang) * tl - 1.6 * tl * tl, 0.004);
+          ctx.fillStyle = hexA(accent, 0.75 * (1 - tl/0.7));
+          ctx.beginPath(); ctx.arc(P.px(pxm), P.py(pym), lw(3.2), 0, Math.PI*2); ctx.fill();
+        });
+      }
+    }
+  }
+
+  /* A-frame + wheels */
+  ctx.lineCap = "round";
+  ctx.strokeStyle = "rgba(255,255,255,0.30)"; ctx.lineWidth = lw(8);
+  [-0.30, 0.06].forEach(function(x0){
+    ctx.beginPath(); ctx.moveTo(P.px(x0), P.py(0)); ctx.lineTo(P.px(PIV.x), P.py(PIV.y)); ctx.stroke();
+  });
+  ctx.strokeStyle = "rgba(255,255,255,0.38)"; ctx.lineWidth = lw(6.5);
+  ctx.beginPath(); ctx.moveTo(P.px(-0.34), P.py(0.012)); ctx.lineTo(P.px(0.10), P.py(0.012)); ctx.stroke();
+  [-0.30, 0.06].forEach(function(xw){
+    ctx.beginPath(); ctx.arc(P.px(xw), P.py(0.026), 0.026 * P.s, 0, Math.PI*2);
+    ctx.fillStyle = "rgba(255,255,255,0.14)"; ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.5)"; ctx.lineWidth = lw(1.3); ctx.stroke();
+  });
+
+  /* arm + counterweight + ball */
+  var phi = ANIM.playing ? armAngleAt(tau) : PHI0;
+  if (!ANIM.playing && lastArmPhi !== null) phi = lastArmPhi;
+  var dx = Math.cos(phi), dy = Math.sin(phi);
+  var tip = {x: PIV.x + L_LONG * dx, y: PIV.y + L_LONG * dy};
+  var sh = {x: PIV.x - L_SHORT * dx, y: PIV.y - L_SHORT * dy};
+  ctx.strokeStyle = "rgba(255,255,255,0.95)"; ctx.lineWidth = lw(9);
+  ctx.beginPath(); ctx.moveTo(P.px(sh.x), P.py(sh.y)); ctx.lineTo(P.px(tip.x), P.py(tip.y)); ctx.stroke();
+
+  var w = cwSize(state.M), h = 0.8 * w;
+  var ropeLen = 0.03;
+  ctx.strokeStyle = "rgba(255,255,255,0.7)"; ctx.lineWidth = lw(1.8);
+  ctx.beginPath(); ctx.moveTo(P.px(sh.x), P.py(sh.y)); ctx.lineTo(P.px(sh.x), P.py(sh.y - ropeLen)); ctx.stroke();
+  roundRect(P.px(sh.x - w/2), P.py(sh.y - ropeLen) , w * P.s, h * P.s, lw(7));
+  ctx.fillStyle = hexA(accent, 0.92); ctx.fill();
+  ctx.strokeStyle = "rgba(255,255,255,0.8)"; ctx.lineWidth = lw(1.5); ctx.stroke();
+  /* counterweight label is drawn last (on top of everything) as an external pill — see below */
+  var cwBoxCx = P.px(sh.x);
+  var cwBoxCy = P.py(sh.y - ropeLen) + h * P.s / 2;
+  var cwBoxBottom = P.py(sh.y - ropeLen) + h * P.s;
+
+  /* pivot */
+  ctx.beginPath(); ctx.arc(P.px(PIV.x), P.py(PIV.y), lw(8), 0, Math.PI*2);
+  ctx.fillStyle = "#1c1c28"; ctx.fill();
+  ctx.strokeStyle = "#fff"; ctx.lineWidth = lw(2); ctx.stroke();
+
+  /* ball */
+  var showBall = null;
+  if (!ANIM.playing) showBall = tip;
+  else if (tau < tRelease) showBall = tip;
+  else if (inFlight) showBall = ballPos;
+  if (showBall){
+    ctx.beginPath(); ctx.arc(P.px(showBall.x), P.py(showBall.y), lw(13), 0, Math.PI*2);
+    ctx.fillStyle = hexA(accent, 0.16); ctx.fill();
+    ctx.beginPath(); ctx.arc(P.px(showBall.x), P.py(showBall.y), Math.max(0.02 * P.s, lw(4)), 0, Math.PI*2);
+    ctx.fillStyle = "#fff"; ctx.fill();
+  }
+
+  /* counterweight label pill — drawn LAST so the arm, frame and pivot never cover it.
+     Fixed large size (independent of the mass size), white bold text on a dark
+     semi-transparent pill with a light border, placed outside/below the mass box. */
+  (function(){
+    var label = Math.round(state.M * 1000) + " g";
+    var fontPx = Math.max(lw(17), 15);
+    ctx.save();
+    ctx.font = "800 " + fontPx + "px -apple-system, 'Segoe UI', sans-serif";
+    var tw = ctx.measureText(label).width;
+    var padX = lw(13), padY = lw(8);
+    var dotSpace = lw(15);
+    var pillW = tw + padX * 2 + dotSpace, pillH = fontPx + padY * 2;
+    var gap = lw(12);
+    var cx = cwBoxCx;
+    var cy = cwBoxBottom + gap + pillH / 2;
+    /* keep the pill fully inside the canvas */
+    cx = Math.max(pillW / 2 + lw(6), Math.min(W - pillW / 2 - lw(6), cx));
+    cy = Math.max(pillH / 2 + lw(6), Math.min(H - pillH / 2 - lw(6), cy));
+    /* leader line from the bottom of the mass box to the pill */
+    ctx.strokeStyle = "rgba(255,255,255,0.65)"; ctx.lineWidth = lw(1.6);
+    ctx.beginPath(); ctx.moveTo(cwBoxCx, cwBoxBottom + lw(1)); ctx.lineTo(cx, cy - pillH / 2 - lw(1)); ctx.stroke();
+    /* dot on the mass box marking the anchor */
+    ctx.beginPath(); ctx.arc(cwBoxCx, cwBoxBottom, lw(2.6), 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(255,255,255,0.9)"; ctx.fill();
+    ctx.shadowColor = "rgba(0,0,0,0.55)"; ctx.shadowBlur = lw(10); ctx.shadowOffsetY = lw(3);
+    roundRect(cx - pillW / 2, cy - pillH / 2, pillW, pillH, pillH / 2);
+    ctx.fillStyle = "rgba(8,8,18,0.88)"; ctx.fill();
+    ctx.shadowColor = "transparent"; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+    ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = lw(1.6); ctx.stroke();
+    /* small colored dot matching the active accent */
+    var dotR = lw(4.2);
+    var dotX = cx - pillW / 2 + padX * 0.72;
+    ctx.beginPath(); ctx.arc(dotX, cy, dotR, 0, Math.PI * 2);
+    ctx.fillStyle = accent; ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(label, cx + dotSpace / 2, cy + lw(0.5));
+    ctx.restore();
+    ctx.textBaseline = "alphabetic";
+  })();
+
+  /* live HUD */
+  var liveEl = document.getElementById("liveRange");
+  if (ANIM.playing && inFlight) liveEl.innerHTML = "Live range: <b>" + Math.round(ballPos.x * 100) + " cm</b>";
+  else if (ANIM.playing && landed) liveEl.innerHTML = "Live range: <b>" + Math.round(calc.fl.range * 100) + " cm ✓</b>";
+  else liveEl.innerHTML = "Predicted range: <b>" + Math.round(calc.fl.range * 100) + " cm</b>";
+
+  if (ANIM.playing){
+    var totalDur = tRelease + calc.fl.tFlight / slowFactor() + 1.15;
+    if (tau < totalDur){
+      requestAnimationFrame(drawScene);
+    } else {
+      ANIM.playing = false;
+      lastArmPhi = armAngleAt(tau);
+      document.getElementById("launchBtn").disabled = false;
+      document.getElementById("launchBtn").textContent = "↻ Launch again";
+      document.getElementById("livePolite").textContent = "Launch finished. Predicted range: " + Math.round(calc.fl.range * 100) + " centimeters.";
+      requestAnimationFrame(function(){ drawScene(performance.now()); });
+    }
+  }
+}
+var lastArmPhi = null;
+
+function pathOf(traj, P){
+  ctx.beginPath();
+  for (var i = 0; i < traj.X.length; i++){
+    if (i === 0) ctx.moveTo(P.px(traj.X[i]), P.py(traj.Y[i]));
+    else ctx.lineTo(P.px(traj.X[i]), P.py(traj.Y[i]));
+  }
+}
+function ring(x, y, r, color, alpha){
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI*2);
+  ctx.strokeStyle = hexA(color, alpha); ctx.lineWidth = 2.2; ctx.stroke();
+}
+function drawMeasured(s, P, lw, alpha){
+  /* ± SE bar */
+  ctx.strokeStyle = hexA(s.color, 0.55 * alpha); ctx.lineWidth = lw(10); ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(P.px((s.mean - s.se)/100), P.py(0)); ctx.lineTo(P.px((s.mean + s.se)/100), P.py(0)); ctx.stroke();
+  /* raw shots */
+  ctx.fillStyle = "rgba(255,255,255," + (0.8 * alpha) + ")";
+  s.raw.forEach(function(r){
+    ctx.beginPath(); ctx.arc(P.px(r/100), P.py(0), lw(3), 0, Math.PI*2); ctx.fill();
+  });
+  /* mean */
+  ctx.beginPath(); ctx.arc(P.px(s.mean/100), P.py(0), lw(6), 0, Math.PI*2);
+  ctx.fillStyle = "#fff"; ctx.fill();
+  ctx.strokeStyle = hexA(s.color, alpha); ctx.lineWidth = lw(2.4); ctx.stroke();
+}
+function roundRect(x, y, w, h, r){
+  r = Math.min(r, w/2, h/2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+function hexA(hex, a){
+  var r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  return "rgba(" + r + "," + g + "," + b + "," + a + ")";
+}
+
+/* =====================================================================
+   HUD + TABLE
+   ===================================================================== */
+function fmt(n, dec){ return n.toFixed(dec); }
+function $(id){ return document.getElementById(id); }
+/* Math notation is plain HTML/CSS (Greek letters, <sub>/<sup>, and a CSS
+   fraction for the v0 formula) — no typesetting library, no extra requests,
+   so nothing about the math can block or break first paint for a visitor
+   opening the public link. */
+
+function refresh(){
+  var calc = currentCalc();
+  var pi = presetIndex();
+  var accent = accentColor();
+  document.documentElement.style.setProperty("--accent", accent);
+
+  $("hudMass").textContent = Math.round(state.M * 1000);
+  var ePot = state.M * G * state.dh;
+  $("hudEnergy").textContent = fmt(ePot, 3) + " J";
+  $("hudEnergyBall").textContent = fmt(ePot * state.eta, 3) + " J";
+  $("hudSize").textContent = fmt(cwSize(state.M) * 100, 1) + " cm per side";
+  $("hudMassNote").textContent = pi >= 0
+    ? "Lab-measured mass — real data to compare below."
+    : "Custom mass — no lab measurement for this value; the model still predicts.";
+
+  $("hudV0").textContent = fmt(calc.v0, 2) + " m/s";
+  if (pi >= 0){
+    var s = SHOTS[pi];
+    var sameParams = Math.abs(state.dh - DH0) < 1e-9 && Math.abs(state.theta - THETA0) < 1e-9;
+    $("hudV0fit").textContent = sameParams ? fmt(s.vf, 2) + " m/s" : "— (change angle or drop)";
+    $("hudEtaFit").textContent = sameParams ? fmt(s.eta, 3) + " ± " + fmt(ETA_UNC, 2) : "—";
+    $("hudMeas").textContent = fmt(s.mean, 1) + " ± " + fmt(s.se, 1) + " cm";
+    var gap = Math.abs(calc.fl.range * 100 - s.mean);
+    var pct = gap / (calc.fl.range * 100) * 100;
+    $("hudGap").textContent = fmt(gap, 1) + " cm · " + fmt(pct, 1) + " %";
+    var within = pct < s.frac;
+    $("hudVerdict").innerHTML = within
+      ? '<span class="verdict">✓ Within uncertainty (' + fmt(pct,1) + ' % &lt; ' + fmt(s.frac,1) + ' %)</span>'
+      : '<span class="verdict warn">⚠ Outside the report band (' + fmt(pct,1) + ' % ≥ ' + fmt(s.frac,1) + ' %) — try efficiency ≈ ' + fmt(s.eta,2) + '</span>';
+  } else {
+    $("hudV0fit").innerHTML = '<span style="color:var(--ink-faint)">no measurement</span>';
+    $("hudEtaFit").textContent = "≈ 0.50 across the 3 real shots";
+    $("hudMeas").innerHTML = '<span style="color:var(--ink-faint)">—</span>';
+    $("hudGap").innerHTML = '<span style="color:var(--ink-faint)">—</span>';
+    $("hudVerdict").innerHTML = '<span class="verdict">Model prediction — fitted efficiency in the lab was ≈ 0.50</span>';
+  }
+  $("hudHmax").textContent = fmt(calc.fl.hmax, 2) + " m";
+  $("hudTflight").textContent = fmt(calc.fl.tFlight, 2) + " s";
+  $("hudRange").textContent = Math.round(calc.fl.range * 100);
+  $("hudPred").textContent = fmt(calc.fl.range * 100, 1) + " cm";
+  $("hudNoDrag").textContent = fmt(calc.flNoDrag.range * 100, 1) + " cm  (−" + fmt((calc.flNoDrag.range - calc.fl.range) * 100, 1) + " cm from drag)";
+
+  /* preset buttons */
+  document.querySelectorAll(".seg button").forEach(function(b, i){
+    var on = i === pi;
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+    b.classList.toggle("custom-on", false);
+  });
+  document.querySelectorAll(".trow").forEach(function(r, i){
+    r.classList.toggle("sel", i === pi);
+  });
+
+  syncSliderFill();
+  if (!ANIM.playing) requestAnimationFrame(function(){ drawScene(performance.now()); });
+}
+
+function buildTable(){
+  var host = $("presetTable");
+  host.innerHTML = "";
+  SHOTS.forEach(function(s, i){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "trow";
+    b.setAttribute("aria-label", "Load counterweight of " + Math.round(s.M*1000) + " grams");
+    b.innerHTML =
+      '<span class="mass"><span class="dotc" style="background:' + s.color + '"></span>' + Math.round(s.M*1000) + ' g</span>' +
+      '<span class="cell"><b>' + fmt(s.Rp,1) + ' cm</b><i>v</i><sub>0</sub> = ' + fmt(s.vm,2) + ' m/s</span>' +
+      '<span class="cell"><b>' + fmt(s.mean,1) + ' ± ' + fmt(s.se,1) + ' cm</b>fitted <i>η</i> = ' + fmt(s.eta,3) + '</span>' +
+      '<span class="cell err"><b>' + fmt(s.pct,1) + ' % &lt; ' + fmt(s.frac,1) + ' %</b>✓ inside the band</span>';
+    b.addEventListener("click", function(){ setMass(s.M * 1000); });
+    host.appendChild(b);
+  });
+}
+
+/* =====================================================================
+   CONTROLS
+   ===================================================================== */
+function syncSliderFill(){
+  [["massRange", state.M * 1000], ["etaRange", state.eta], ["thetaRange", state.theta], ["dhRange", state.dh]].forEach(function(pair){
+    var el = $(pair[0]);
+    var min = parseFloat(el.min), max = parseFloat(el.max);
+    el.style.setProperty("--fill", ((pair[1] - min) / (max - min) * 100) + "%");
+  });
+}
+function stopAnim(){
+  if (ANIM.playing){
+    ANIM.playing = false;
+    $("launchBtn").disabled = false;
+    $("launchBtn").textContent = "▶ Launch";
+  }
+  lastArmPhi = null;
+}
+function setMass(grams){
+  grams = Math.max(50, Math.min(800, grams));
+  state.M = grams / 1000;
+  $("massRange").value = grams;
+  $("massNum").value = Math.round(grams);
+  stopAnim();
+  refresh();
+}
+function bindPair(rangeId, numId, get, set, dec){
+  var r = $(rangeId), n = $(numId);
+  r.addEventListener("input", function(){ set(parseFloat(r.value)); n.value = r.value; });
+  n.addEventListener("change", function(){
+    var v = parseFloat(String(n.value).replace(",", "."));
+    if (isNaN(v)) { n.value = get(); return; }
+    v = Math.max(parseFloat(r.min), Math.min(parseFloat(r.max), v));
+    r.value = v; set(v);
+  });
+}
+bindPair("massRange", "massNum", function(){ return Math.round(state.M*1000); }, function(v){ state.M = v/1000; stopAnim(); refresh(); }, 0);
+bindPair("etaRange", "etaNum", function(){ return state.eta; }, function(v){ state.eta = v; stopAnim(); refresh(); }, 2);
+bindPair("thetaRange", "thetaNum", function(){ return state.theta; }, function(v){ state.theta = v; stopAnim(); refresh(); }, 0);
+bindPair("dhRange", "dhNum", function(){ return state.dh; }, function(v){ state.dh = v; stopAnim(); refresh(); }, 2);
+
+document.querySelectorAll(".seg button").forEach(function(b){
+  b.addEventListener("click", function(){ setMass(PRESET_MASSES[parseInt(b.dataset.preset,10)] * 1000); launch(); });
+});
+$("dragToggle").addEventListener("change", function(e){ state.drag = e.target.checked; stopAnim(); refresh(); });
+$("slowToggle").addEventListener("change", function(e){ state.slow = e.target.checked; });
+$("ghostToggle").addEventListener("change", function(e){ state.ghosts = e.target.checked; if (!ANIM.playing) requestAnimationFrame(function(){ drawScene(performance.now()); }); });
+
+function launch(){
+  stopAnim();
+  ANIM.calc = currentCalc();
+  ANIM.playing = true;
+  ANIM.start = performance.now();
+  lastArmPhi = null;
+  var btn = $("launchBtn");
+  btn.disabled = true;
+  btn.textContent = "Launching…";
+  requestAnimationFrame(drawScene);
+}
+$("launchBtn").addEventListener("click", launch);
+
+window.addEventListener("resize", function(){ if (!ANIM.playing) requestAnimationFrame(function(){ drawScene(performance.now()); }); });
+
+buildTable();
+refresh();
+/* gentle auto-launch on open */
+setTimeout(function(){ if (!ANIM.playing) launch(); }, 450);
+</script>
+</body>
+</html>
